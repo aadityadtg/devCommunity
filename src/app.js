@@ -4,6 +4,7 @@ const app=express();
 
 //getting that user model here 
 const User= require ("./models/user");
+const { Error } = require("mongoose");
 
 app.use(express.json());
 
@@ -80,11 +81,22 @@ app.delete("/user",async(req,res)=>{
 });
 
 //update data of the user 
-app.patch("/users",async(req,res)=>{
+app.patch("/users/:userId",async(req,res)=>{
 
-    const userId=req.body.userId;
+    const userId=req.params?.userId;
     const data=req.body;
+    
     try{
+         const ALLOWED_UPDATES=["photoUrl", "about","gender","age","skills"];
+    const isUpdateAllowed=Object.keys(data).every((k)=>
+        ALLOWED_UPDATES.includes(k)
+    );
+    if(!isUpdateAllowed){
+        throw new Error("Update is not allowed");
+    }
+    if(data?.skills.length>15){
+        throw new Error("Skills can not be more than 15");
+    }
        const user= await User.findByIdAndUpdate({_id: userId},data, {
         returnDocument:"after",
         runValidators:true,
@@ -93,7 +105,7 @@ app.patch("/users",async(req,res)=>{
     
         res.send("user updated successfully");
     } catch(err){
-        res.status(400).send("Update failed:"+ err.mesage);
+        res.status(400).send("Update failed:"+ err.message);
     }
 });
 connectDB()
