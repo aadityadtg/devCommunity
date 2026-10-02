@@ -4,7 +4,9 @@ const profileRouter=express.Router();
 const User= require ("../models/user");
 const {userAuth} = require("../middlewares/auth");
 
-profileRouter.get("/profile",userAuth,async(req,res)=>{
+const {validateEditProfileData}= require("../utils/validation");
+
+profileRouter.get("/profile/view",userAuth,async(req,res)=>{
 try{
   
 
@@ -22,6 +24,34 @@ catch(err){
 
     res.status(400).send("ERROR : "+ err.message);
 }
+});
+
+
+profileRouter.patch("/profile/edit",userAuth,async(req,res)=>{
+try{
+  if(!  validateEditProfileData(req)){
+
+    throw new Error("Invalid Edit Request");
+   // we can also write this instead of throw new error return res.status(400).send("")
+  }
+
+   const loggedInUser=req.user;
+
+   Object.keys(req.body).forEach((key)=>(loggedInUser[key]= req.body[key]));
+
+  await  loggedInUser.save();
+
+   res.json({
+     message :`${loggedInUser.firstName}, your profile updated Successfully`,
+     data:loggedInUser,
+});
+}
+
+catch(err){
+
+    res.status(400).send("ERROR: " + err.message);
+}
+
 });
 
 module.exports=profileRouter;

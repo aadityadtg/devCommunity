@@ -1,7 +1,7 @@
 #devcommunity Apis
 
 
-authrouter
+### authrouter
 -POST/ signup 
 -POST/ login
 -POST/ logout
@@ -10,7 +10,7 @@ authrouter
 profilerouter
 -GET /profile/views
 -PATCH/profile/edit
--PATCH/profile/password
+-PATCH/profile/password //forgot password
 
 
 connectionRequestRouter
