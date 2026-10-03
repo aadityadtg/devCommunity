@@ -2,12 +2,15 @@
 const mongoose = require('mongoose'); 
 const validator=require("validator");
 const bcrypt=require("bcrypt");
-const userSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema(
+    {
+       
 
     firstName: {
 
         type: String,
         required:true,
+        index:true,
         minLength:4,
         maxlength:20,
     },
@@ -33,14 +36,18 @@ const userSchema = new mongoose.Schema({
     },
     gender:{
         type:String,
+        enum:{
+            values:["male", "female","other"],
+            message: `{VALUE} is not a valid gender type`
+        }
         // this works only when you are adding a new user 
-        validate(value){
-            if(!["male","female","other"].includes(value)){
+        // validate(value){
+        //     if(!["male","female","other"].includes(value)){
 
-                throw new Error("Gender data is not valid");
-            }
+        //         throw new Error("Gender data is not valid");
+        //     }
 
-        },
+        // },
     },
     password:{
         type:String,
@@ -71,6 +78,10 @@ const userSchema = new mongoose.Schema({
 },{
     timestamps:true,
 });
+
+
+
+userSchema.index({firstName:1,lastName:1});
 userSchema.methods.getJWT=async function(){
 const user=this;
 const token= await jwt.sign({_id: user._id},"Dev@Community217",{
