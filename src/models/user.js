@@ -2,6 +2,7 @@
 const mongoose = require('mongoose'); 
 const validator=require("validator");
 const bcrypt=require("bcrypt");
+const jwt = require("jsonwebtoken");
 const userSchema = new mongoose.Schema(
     {
        
@@ -98,8 +99,7 @@ userSchema.methods.validatePassword= async function(passwordInputByUser){
         passwordHash
     );
 
-return
- isPasswordValid;
+return isPasswordValid;
 };
 // creating a mongoose model
 const userModel=mongoose.model("user",userSchema);

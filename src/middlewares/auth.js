@@ -4,10 +4,11 @@ const User =require("../models/user");
 const userAuth= async (req,res,next)=>{
 
     //read the token from the req cookies 
-  try{  const {token}=req.cookies;
+  try{ 
+     const {token}=req.cookies;
 
   if(!token){
-    throw new Error("Token is not valid");
+    return  res.status(401).send("Please Login!!");
   }
 //validate the token
     const decodedObj= await jwt.verify(token,"Dev@Community217");

@@ -18,7 +18,7 @@ try{
   
 
     const user=req.user;
-    
+res.json(user);
 }
 catch(err){
 

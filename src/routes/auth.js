@@ -32,8 +32,18 @@ console.log("Original Password:", password);
 });
 
      
-    await user.save();
-  res.send("User added successfully");
+  const savedUser=  await user.save();
+  const token=await savedUser.getJWT();
+  
+
+   
+
+    res.cookie("token",token,{
+        expires:new Date(Date.now()+8* 3600000),
+
+    });
+  res.json({message:"User added successfully",data:savedUser});
+
 } catch(err){
 
     res.status(400).send("ERROR : "+ err.message);
@@ -66,10 +76,10 @@ if(isPasswordValid){
     //add the token to cookie and send the response back to the user
 
     res.cookie("token",token,{
-        expirs:new Date(Date.now()+8* 3600000),
+        expires:new Date(Date.now()+8* 3600000),
 
     });
-    res.send("Login Successfull");
+    res.send(user);
 }
 else{
     throw new Error("Invalid Credentials");
